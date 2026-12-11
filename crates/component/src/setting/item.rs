@@ -1,6 +1,6 @@
 use gpui::{
     AnyElement, App, Axis, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement,
-    SharedString, Stateful, Styled, Window, div, prelude::FluentBuilder as _,
+    SharedString, Stateful, Styled, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_base::LogicalStyledExt as _;
 use std::{any::TypeId, ops::Deref, rc::Rc};
@@ -371,12 +371,13 @@ impl SettingItem {
                                         this.w_full()
                                     }
                                 })
-                                .child(Label::new(title.clone()).text_sm())
+                                .child(Label::new(title.clone()).text_sm().font_medium())
                                 .when_some(description, |this, description| {
                                     this.child(
                                         div()
                                             .size_full()
-                                            .text_sm()
+                                            .text_xs()
+                                            .line_height(px(20.))
                                             .text_color(cx.theme().muted_foreground)
                                             .child(description),
                                     )

@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, IntoElement, ParentElement as _, SharedString, StyleRefinement, Styled,
-    Window, prelude::FluentBuilder as _,
+    Window, div, prelude::FluentBuilder as _,
 };
 
 use crate::{
@@ -119,9 +119,17 @@ impl SettingGroup {
         window: &mut Window,
         cx: &mut App,
     ) -> impl IntoElement {
+        let variant = self.variant.unwrap_or(options.group_variant());
+        // @rokartur/ui's settings card: rows 16 x 12 apart, split by a hairline instead of a gap.
+        let outline = variant == GroupBoxVariant::Outline;
+        let divider = cx.theme().border.opacity(0.6);
+        let mut shown = 0;
         GroupBox::new()
             .id(SharedString::from(format!("group-{}", options.group_ix())))
-            .with_variant(self.variant.unwrap_or(options.group_variant()))
+            .with_variant(variant)
+            .when(outline, |this| {
+                this.content_style(StyleRefinement::default().p_0().gap_0())
+            })
             .when_some(self.title.clone(), |this, title| {
                 this.title(v_flex().gap_1().child(title).when_some(
                     self.description.clone(),
@@ -138,9 +146,20 @@ impl SettingGroup {
             .children(self.items.iter().enumerate().filter_map(|(item_ix, item)| {
                 if item.is_match(&query, cx) {
                     let mark = mark.filter(|mark| item.item_id() == Some(&mark.id));
-                    Some(
+                    let rendered =
                         item.clone()
-                            .render_item(&options.with_item_ix(item_ix), mark, window, cx),
+                            .render_item(&options.with_item_ix(item_ix), mark, window, cx);
+                    shown += 1;
+                    if !outline {
+                        return Some(rendered.into_any_element());
+                    }
+                    Some(
+                        div()
+                            .px_4()
+                            .py_3()
+                            .when(shown > 1, |this| this.border_t_1().border_color(divider))
+                            .child(rendered)
+                            .into_any_element(),
                     )
                 } else {
                     None

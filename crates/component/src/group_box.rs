@@ -143,7 +143,11 @@ impl RenderOnce for GroupBox {
         let (bg, border, has_paddings): (Option<Background>, _, _) = match self.variant {
             GroupBoxVariant::Normal => (None, None, false),
             GroupBoxVariant::Fill => (Some(cx.theme().tokens.group_box.into()), None, true),
-            GroupBoxVariant::Outline => (None, Some(cx.theme().border), true),
+            GroupBoxVariant::Outline => (
+                Some(cx.theme().tokens.background.into()),
+                Some(cx.theme().border),
+                true,
+            ),
         };
 
         v_flex()
@@ -173,7 +177,11 @@ impl RenderOnce for GroupBox {
                             .text_color(cx.theme().group_box_foreground)
                             .when(has_paddings, |this| this.p_4())
                             .gap_4()
-                            .rounded(cx.theme().radius)
+                            // @rokartur/ui's outlined group is a panel: `radius-panel` on the surface.
+                            .map(|this| match self.variant {
+                                GroupBoxVariant::Outline => this.rounded(cx.theme().radius_lg),
+                                _ => this.rounded(cx.theme().radius),
+                            })
                             .refine_style(&self.content_style)
                             .children(self.children),
                     )
