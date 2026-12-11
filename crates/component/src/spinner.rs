@@ -20,16 +20,17 @@ impl Spinner {
     pub fn new() -> Self {
         Self {
             size: Size::Medium,
-            speed: Duration::from_secs_f64(0.8),
+            // @rokartur/ui's loader: a ring with a gap, one turn in 700 ms.
+            speed: Duration::from_millis(700),
             easing: Box::new(ease_in_out),
-            icon: Icon::new(IconName::Loader),
+            icon: Icon::new(IconName::LoaderCircle),
             color: None,
         }
     }
 
     /// Set specified icon for the spinner.
     ///
-    /// Default is [`IconName::Loader`].
+    /// Default is [`IconName::LoaderCircle`].
     ///
     /// Please ensure the icon used is suitable for a loading spinner.
     pub fn icon(mut self, icon: impl Into<Icon>) -> Self {

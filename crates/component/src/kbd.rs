@@ -1,7 +1,7 @@
 use gpui::{
-    Action, FocusHandle, Half, InteractiveElement as _, IntoElement, KeyBinding, KeyContext,
+    Action, FocusHandle, InteractiveElement as _, IntoElement, KeyBinding, KeyContext,
     KeybindingKeystroke, Keystroke, ParentElement as _, RenderOnce, SharedString, StyleRefinement,
-    Styled, Window, div, prelude::FluentBuilder as _, relative,
+    Styled, Window, div, prelude::FluentBuilder as _, px, relative,
 };
 
 use gpui_base::TestTextExt as _;
@@ -272,20 +272,25 @@ impl RenderOnce for Kbd {
                 Some(label) => format!("kbd:{label}"),
                 None => format!("kbd:{}", self.stroke.unparse(cx.platform_info().os)),
             })
-            .text_color(cx.theme().muted_foreground)
-            .bg(cx.theme().tokens.muted)
-            .when(self.outline, |this| {
-                this.border_1()
-                    .border_color(cx.theme().border)
-                    .bg(cx.theme().tokens.background)
-            })
-            .py_0p5()
-            .px_1()
-            .min_w_5()
+            // @rokartur/ui's key cap: raised, its border 2 px deep at the bottom.
+            .flex()
+            .items_center()
+            .justify_center()
+            .h(px(26.))
+            .min_w(px(26.))
+            .px(px(7.))
+            .pb_px()
+            .text_color(cx.theme().foreground)
+            .bg(cx.theme().tokens.popover)
+            .border_1()
+            .border_b_2()
+            .border_color(cx.theme().input)
+            .when(self.outline, |this| this.bg(cx.theme().tokens.background))
             .text_center()
-            .rounded(cx.theme().radius.half())
+            .rounded(px(8.))
             .line_height(relative(1.))
             .text_xs()
+            .font_medium()
             .whitespace_normal()
             .flex_shrink_0()
             .refine_style(&self.style)

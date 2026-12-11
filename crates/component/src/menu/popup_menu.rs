@@ -1309,10 +1309,14 @@ impl PopupMenu {
         .find_map(|handle| Kbd::binding_for_action_in(action.as_ref(), handle, window))
         .or_else(|| Kbd::global_binding_for_action(action.as_ref(), window))
         .map(|this| {
+            // @rokartur/ui's menu shortcut: bare muted text, no key cap.
             this.p_0()
                 .flex_nowrap()
                 .border_0()
                 .bg(gpui::transparent_white())
+                .h_auto()
+                .min_w_0()
+                .text_color(cx.theme().muted_foreground)
         })
     }
 
