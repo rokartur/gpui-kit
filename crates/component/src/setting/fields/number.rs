@@ -146,7 +146,12 @@ impl SettingFieldRender for NumberField {
             .with_size(options.size())
             .map(|this| {
                 if options.layout().is_horizontal() {
-                    this.w_32()
+                    // @rokartur/ui number field: 164, 196 and 228 px wide for sm, md and lg.
+                    this.w(gpui::px(match options.size() {
+                        crate::Size::Small | crate::Size::XSmall => 164.,
+                        crate::Size::Large => 228.,
+                        _ => 196.,
+                    }))
                 } else {
                     this.w_full()
                 }
