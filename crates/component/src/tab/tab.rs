@@ -77,6 +77,7 @@ impl TabVariant {
             },
             _ => match self {
                 TabVariant::Underline => px(36.),
+                TabVariant::Tab => px(44.),
                 _ => px(32.),
             },
         }
@@ -100,7 +101,7 @@ impl TabVariant {
                 TabVariant::Underline => px(32.),
             },
             _ => match self {
-                TabVariant::Tab => px(30.),
+                TabVariant::Tab => px(36.),
                 TabVariant::Outline | TabVariant::Pill => px(26.),
                 TabVariant::Segmented | TabVariant::Folder => px(24.),
                 TabVariant::Underline => px(26.),
@@ -120,6 +121,10 @@ impl TabVariant {
         // A folder tab pads its content itself, see `FolderTabMetrics`.
         if matches!(self, TabVariant::Underline | TabVariant::Folder) {
             padding_x = px(0.);
+        }
+        // @rokartur/ui's app tab: `px-2.5`.
+        if *self == TabVariant::Tab {
+            padding_x = px(10.);
         }
 
         Edges {
@@ -168,15 +173,10 @@ impl TabVariant {
 
     fn normal(&self, cx: &App) -> TabStyle {
         match self {
+            // @rokartur/ui's app tab: a muted pill, pressed when selected.
             TabVariant::Tab => TabStyle {
-                fg: cx.theme().tab_foreground,
-                bg: cx.theme().transparent.into(),
-                borders: Edges {
-                    left: px(1.),
-                    right: px(1.),
-                    ..Default::default()
-                },
-                border_color: cx.theme().transparent,
+                fg: cx.theme().muted_foreground,
+                inner_bg: cx.theme().muted.into(),
                 ..Default::default()
             },
             TabVariant::Outline => TabStyle {
@@ -218,14 +218,8 @@ impl TabVariant {
     fn hovered(&self, selected: bool, cx: &App) -> TabStyle {
         match self {
             TabVariant::Tab => TabStyle {
-                fg: cx.theme().tab_active_foreground,
-                bg: cx.theme().transparent.into(),
-                borders: Edges {
-                    left: px(1.),
-                    right: px(1.),
-                    ..Default::default()
-                },
-                border_color: cx.theme().transparent,
+                fg: cx.theme().foreground,
+                inner_bg: cx.theme().muted.into(),
                 ..Default::default()
             },
             TabVariant::Outline => TabStyle {
@@ -273,14 +267,8 @@ impl TabVariant {
     fn selected(&self, cx: &App) -> TabStyle {
         match self {
             TabVariant::Tab => TabStyle {
-                fg: cx.theme().tab_active_foreground,
-                bg: cx.theme().tokens.tab_active.into(),
-                borders: Edges {
-                    left: px(1.),
-                    right: px(1.),
-                    ..Default::default()
-                },
-                border_color: cx.theme().border,
+                fg: cx.theme().foreground,
+                inner_bg: cx.theme().secondary_active.into(),
                 ..Default::default()
             },
             TabVariant::Outline => TabStyle {
@@ -324,18 +312,13 @@ impl TabVariant {
     fn disabled(&self, selected: bool, cx: &App) -> TabStyle {
         match self {
             TabVariant::Tab => TabStyle {
-                fg: cx.theme().muted_foreground,
-                bg: cx.theme().transparent.into(),
-                border_color: if selected {
-                    cx.theme().border
+                fg: cx.theme().muted_foreground.opacity(0.5),
+                inner_bg: if selected {
+                    cx.theme().secondary_active
                 } else {
-                    cx.theme().transparent
-                },
-                borders: Edges {
-                    left: px(1.),
-                    right: px(1.),
-                    ..Default::default()
-                },
+                    cx.theme().muted
+                }
+                .into(),
                 ..Default::default()
             },
             TabVariant::Outline => TabStyle {
@@ -420,6 +403,7 @@ impl TabVariant {
 
     pub(super) fn inner_radius(&self, size: Size, cx: &App) -> Pixels {
         match self {
+            TabVariant::Tab => cx.theme().radius_full(),
             // The inset the active pill sits at, taken off the bar's own radius
             // so the two curves stay concentric. Floored at zero: a square bar
             // has nothing to inset from.
@@ -987,6 +971,8 @@ impl RenderOnce for Tab {
             .map(|this| match self.size {
                 Size::XSmall => this.text_xs(),
                 Size::Large => this.text_base(),
+                // @rokartur/ui's app tab: `text-xs font-medium`.
+                _ if self.variant == TabVariant::Tab => this.text_xs().font_medium(),
                 _ => this.text_sm(),
             })
             .rounded(radius)

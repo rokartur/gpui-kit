@@ -403,9 +403,14 @@ impl RenderOnce for TabBar {
             _ => px(12.),
         };
         let (bg, paddings, gap): (Background, _, _) = match self.variant {
+            // @rokartur/ui's app tabs sit 4 px apart.
             TabVariant::Tab => {
-                let padding = Edges::all(px(0.));
-                (cx.theme().tokens.tab_bar.into(), padding, px(0.))
+                let padding = Edges {
+                    left: px(8.),
+                    right: px(8.),
+                    ..Default::default()
+                };
+                (cx.theme().tokens.tab_bar.into(), padding, px(4.))
             }
             TabVariant::Outline => {
                 let padding = Edges::all(px(0.));
