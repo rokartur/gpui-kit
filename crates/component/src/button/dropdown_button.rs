@@ -228,6 +228,11 @@ impl RenderOnce for DropdownButton {
                         .disabled(self.disabled)
                         .when(self.outline, |this| this.outline())
                         .with_size(size)
+                        // @rokartur/ui split button: the caret half is 32 px wide, 26 px when small.
+                        .map(|this| match size {
+                            Size::Small | Size::XSmall => this.w(gpui::px(26.)),
+                            _ => this.w_8(),
+                        })
                         .with_variant(variant)
                         .when(is_ghost, |this| this.hover_group(HALVES_GROUP))
                         .dropdown_menu_with_anchor(self.anchor, menu)
