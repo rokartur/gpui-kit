@@ -512,11 +512,8 @@ impl Theme {
     /// otherwise use the `cx.theme().background` color.
     #[inline]
     pub fn input_background(&self) -> Hsla {
-        if self.is_dark() {
-            self.input.mix_oklab(self.transparent, 0.3)
-        } else {
-            self.background
-        }
+        // @rokartur/ui inputs sit on `bg-surface` in both modes.
+        self.background
     }
 
     /// Get the editor background color, if not set, use the input background color.
