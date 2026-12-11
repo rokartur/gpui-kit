@@ -41,8 +41,14 @@ pub(crate) fn base_text_view_style(theme: &crate::Theme) -> gpui_base::TextViewS
     table.corner_radii.top_right = Some(radius.into());
     table.corner_radii.bottom_left = Some(radius.into());
     table.corner_radii.bottom_right = Some(radius.into());
-    let mut code_block = gpui::StyleRefinement::default();
-    code_block.corner_radii = table.corner_radii.clone();
+    // @rokartur/ui code block: the panel radius, a border, the surface, 16 px in, 1.7 line height.
+    let code_block = gpui::StyleRefinement::default()
+        .rounded(theme.radius_lg)
+        .border_1()
+        .border_color(theme.border)
+        .bg(theme.background)
+        .p_4()
+        .line_height(gpui::relative(1.7));
     let table_head = gpui::StyleRefinement::default()
         .bg(theme.table_head)
         .text_color(theme.table_head_foreground);
