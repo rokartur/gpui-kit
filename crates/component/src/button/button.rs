@@ -714,11 +714,9 @@ impl RenderOnce for Button {
                     // Icon Button
                     match self.size {
                         Size::Size(px) => this.size(px),
-                        // @rokartur/ui controls: 36, 44 and 50 px; XSmall stays the 20 px inline icon.
                         Size::XSmall => this.size_5(),
-                        Size::Small => this.size_9(),
-                        Size::Medium => this.size_11(),
-                        Size::Large => this.size(gpui::px(50.)),
+                        Size::Small => this.size_6(),
+                        Size::Large | Size::Medium => this.size_8(),
                     }
                 } else {
                     // Normal Button
@@ -726,17 +724,17 @@ impl RenderOnce for Button {
                         Size::Size(size) => this.px(size * 0.2),
                         Size::XSmall => this.h_5().px_1().when(self.compact, |this| this.min_w_5()),
                         Size::Small => this
-                            .h_9()
-                            .px_2p5()
-                            .when(self.compact, |this| this.min_w_9().px_2()),
+                            .h_6()
+                            .px_2()
+                            .when(self.compact, |this| this.min_w_6().px_1p5()),
                         Size::Medium => this
-                            .h_11()
-                            .px_3()
-                            .when(self.compact, |this| this.min_w_11().px_2p5()),
+                            .h_8()
+                            .px_2p5()
+                            .when(self.compact, |this| this.min_w_8().px_2()),
                         Size::Large => this
-                            .h(gpui::px(50.))
-                            .px_4()
-                            .when(self.compact, |this| this.min_w(gpui::px(50.)).px_3()),
+                            .h_8()
+                            .px_3()
+                            .when(self.compact, |this| this.min_w_8().px_2()),
                     }
                 }
             })

@@ -203,7 +203,7 @@ impl RenderOnce for ListItem {
             .relative()
             // @rokartur/ui select option: 36 px tall, 11 px inset, text-sm, the control radius less 4 px.
             .gap_x_2()
-            .min_h_9()
+            .min_h_7()
             .py_1()
             .px(px(11.))
             .rounded(cx.theme().radius - px(4.))

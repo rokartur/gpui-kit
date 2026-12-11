@@ -77,7 +77,6 @@ impl TabVariant {
             },
             _ => match self {
                 TabVariant::Underline => px(36.),
-                TabVariant::Tab => px(44.),
                 _ => px(32.),
             },
         }
@@ -101,7 +100,7 @@ impl TabVariant {
                 TabVariant::Underline => px(32.),
             },
             _ => match self {
-                TabVariant::Tab => px(36.),
+                TabVariant::Tab => px(30.),
                 TabVariant::Outline | TabVariant::Pill => px(26.),
                 TabVariant::Segmented | TabVariant::Folder => px(24.),
                 TabVariant::Underline => px(26.),

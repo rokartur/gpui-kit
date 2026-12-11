@@ -57,11 +57,10 @@ impl Size {
     pub fn table_row_height(&self) -> Pixels {
         match self {
             Size::Size(size) => *size,
-            // @rokartur/ui data table: 52 px body rows.
-            Size::XSmall => px(36.),
-            Size::Small => px(44.),
-            Size::Large => px(60.),
-            _ => px(52.),
+            Size::XSmall => px(26.),
+            Size::Small => px(30.),
+            Size::Large => px(40.),
+            _ => px(32.),
         }
     }
 
@@ -90,8 +89,8 @@ impl Size {
             _ => Edges {
                 top: px(4.),
                 bottom: px(4.),
-                left: px(12.),
-                right: px(12.),
+                left: px(8.),
+                right: px(8.),
             },
         }
     }
@@ -146,13 +145,12 @@ impl Size {
 
     /// Returns the horizontal input padding.
     pub fn input_px(&self) -> Pixels {
-        // @rokartur/ui controls: px-4, px-3, px-2.5 for lg, md, sm.
         match self {
-            Self::Large => px(16.),
-            Self::Medium => px(12.),
-            Self::Small => px(10.),
-            Self::XSmall => px(8.),
-            _ => px(10.),
+            Self::Large => px(12.),
+            Self::Medium => px(10.),
+            Self::Small => px(8.),
+            Self::XSmall => px(4.),
+            _ => px(8.),
         }
     }
 
@@ -173,12 +171,12 @@ impl Size {
     /// popup insets a row by [`DROPDOWN_LIST_PADDING`]. The row pads the
     /// difference, so the chosen item's text lines up with the trigger's.
     pub(crate) fn list_px(&self) -> Pixels {
-        (self.input_px() + px(1.) - DROPDOWN_LIST_PADDING).max(px(0.))
+        self.input_px() + px(1.) - DROPDOWN_LIST_PADDING
     }
 }
 
-/// The inset between an input's dropdown popup and its list rows: @rokartur/ui's `p-1.5`.
-pub(crate) const DROPDOWN_LIST_PADDING: Pixels = px(6.);
+/// The inset between an input's dropdown popup and its list rows.
+pub(crate) const DROPDOWN_LIST_PADDING: Pixels = px(4.);
 
 impl From<Pixels> for Size {
     fn from(size: Pixels) -> Self {
@@ -282,12 +280,11 @@ impl<T: Styled> StyleSized<T> for T {
     #[inline]
     fn input_h(self, size: Size) -> Self {
         match size {
-            // @rokartur/ui control heights: 50, 44 and 36 px.
-            Size::Large => self.h(px(50.)),
-            Size::Medium => self.h_11(),
-            Size::Small => self.h_9(),
-            Size::XSmall => self.h_7(),
-            _ => self.h_9(),
+            Size::Large => self.h_11(),
+            Size::Medium => self.h_8(),
+            Size::Small => self.h_6(),
+            Size::XSmall => self.h_5(),
+            _ => self.h_6(),
         }
     }
 

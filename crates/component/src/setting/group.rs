@@ -120,7 +120,7 @@ impl SettingGroup {
         cx: &mut App,
     ) -> impl IntoElement {
         let variant = self.variant.unwrap_or(options.group_variant());
-        // @rokartur/ui's settings card: rows 16 x 12 apart, split by a hairline instead of a gap.
+        // @rokartur/ui's settings card: rows 16 x 8 apart, split by a hairline instead of a gap.
         let outline = variant == GroupBoxVariant::Outline;
         let divider = cx.theme().border.opacity(0.6);
         let mut shown = 0;
@@ -156,7 +156,7 @@ impl SettingGroup {
                     Some(
                         div()
                             .px_4()
-                            .py_3()
+                            .py_2()
                             .when(shown > 1, |this| this.border_t_1().border_color(divider))
                             .child(rendered)
                             .into_any_element(),
