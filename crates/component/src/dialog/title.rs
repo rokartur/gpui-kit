@@ -39,8 +39,8 @@ impl Styled for DialogTitle {
 impl RenderOnce for DialogTitle {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         self.base
-            .text_base()
-            .font_semibold()
+            .text_lg()
+            .font_medium()
             .line_height(relative(1.25))
             .refine_style(&self.style)
             .children(self.children)

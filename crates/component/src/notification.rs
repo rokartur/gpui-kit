@@ -12,7 +12,7 @@ use gpui::{
     InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render, SharedString,
     StatefulInteractiveElement, StyleRefinement, Styled, Subscription, SystemNotification,
     SystemNotificationResponse, WeakEntity, Window, WindowId, div, prelude::FluentBuilder, px,
-    relative, rems,
+    relative, rems, transparent_black,
 };
 use gpui_base::{
     LogicalStyledExt as _, Toast as BaseToast, ToastManager, ToastMotion, ToastOptions, ToastStack,
@@ -23,7 +23,7 @@ use crate::{
     ActiveTheme as _, Edges, Icon, IconName, Sizable as _, StyledExt, TITLE_BAR_HEIGHT,
     animation::cubic_bezier,
     button::{Button, ButtonVariants as _},
-    styled::toast_shadow,
+    styled::popover_shadow,
     v_flex,
 };
 
@@ -417,7 +417,9 @@ impl Render for Notification {
             Some(type_) => Some(type_.icon(cx)),
         };
         let has_icon = icon.is_some();
+        let has_title = self.title.is_some();
         let placement = self.placement.unwrap_or(cx.theme().notification.placement);
+        let dark = cx.theme().is_dark();
 
         BaseToast::new("notification")
             .transition_status(transition_status)
@@ -431,9 +433,10 @@ impl Render for Notification {
             .border_color(cx.theme().border)
             .bg(cx.theme().tokens.popover)
             .rounded(cx.theme().radius_lg)
-            .shadow(toast_shadow(1.))
+            .shadow(popover_shadow(transparent_black(), 1., dark))
             .py_3p5()
-            .px_4()
+            .pl_4()
+            .pr_3p5()
             .gap_3()
             .refine_style(&self.style)
             .when_some(icon, |this, icon| {
@@ -451,10 +454,17 @@ impl Render for Notification {
                     .overflow_hidden()
                     .when(has_icon, |this| this.ps(rems(1.5), cx))
                     .when_some(self.title.clone(), |this, title| {
-                        this.child(div().text_sm().font_semibold().child(title))
+                        this.child(div().text_sm().font_medium().child(title))
                     })
                     .when_some(self.message.clone(), |this, message| {
-                        this.child(div().text_sm().child(message))
+                        this.child(
+                            div()
+                                .text_sm()
+                                .when(has_title, |this| {
+                                    this.text_color(cx.theme().secondary_foreground)
+                                })
+                                .child(message),
+                        )
                     })
                     .when_some(content, |this, content| this.child(content)),
             )
@@ -500,7 +510,11 @@ impl Render for Notification {
                 move |this, delta| {
                     if closing {
                         let opacity = 1. - delta;
-                        let that = this.opacity(opacity).shadow(toast_shadow(opacity.powi(3)));
+                        let that = this.opacity(opacity).shadow(popover_shadow(
+                            transparent_black(),
+                            opacity.powi(3),
+                            dark,
+                        ));
                         let y_offset = match placement {
                             Anchor::TopLeft | Anchor::TopRight | Anchor::TopCenter => {
                                 -delta * NOTIFICATION_TRANSITION_OFFSET
@@ -533,7 +547,7 @@ impl Render for Notification {
                         // threshold, which popped.
                         this.top(px(0.) + y_offset)
                             .opacity(opacity)
-                            .shadow(toast_shadow(opacity.powi(3)))
+                            .shadow(popover_shadow(transparent_black(), opacity.powi(3), dark))
                     }
                 },
             )

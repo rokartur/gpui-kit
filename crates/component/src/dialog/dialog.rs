@@ -221,7 +221,7 @@ impl Default for DialogProps {
         Self {
             margin_top: None,
             centered: false,
-            width: px(448.),
+            width: px(440.),
             max_width: None,
             overlay: true,
             keyboard: true,
@@ -380,23 +380,9 @@ pub(crate) fn overlay_color(overlay: bool, cx: &App) -> Hsla {
     cx.theme().overlay
 }
 
-fn dialog_shadow(delta: f32) -> Vec<BoxShadow> {
-    vec![
-        BoxShadow {
-            color: hsla(0., 0., 0., 0.1 * delta),
-            offset: point(px(0.), px(20.)),
-            blur_radius: px(25.),
-            spread_radius: px(-5.),
-            inset: false,
-        },
-        BoxShadow {
-            color: hsla(0., 0., 0., 0.1 * delta),
-            offset: point(px(0.), px(8.)),
-            blur_radius: px(10.),
-            spread_radius: px(-6.),
-            inset: false,
-        },
-    ]
+/// @rokartur/ui's `shadow-floating`; the surface draws its own border, so the ring is clear.
+fn dialog_shadow(delta: f32, dark: bool) -> Vec<BoxShadow> {
+    crate::styled::popover_shadow(hsla(0., 0., 0., 0.), delta, dark)
 }
 
 impl Dialog {
@@ -544,7 +530,7 @@ impl Dialog {
         self
     }
 
-    /// Sets the width of the dialog, defaults to 448px.
+    /// Sets the width of the dialog, defaults to 440px.
     ///
     /// The dialog is never wider than the viewport minus a margin on each side.
     ///
@@ -554,7 +540,7 @@ impl Dialog {
         self
     }
 
-    /// Sets the width of the dialog, defaults to 448px.
+    /// Sets the width of the dialog, defaults to 440px.
     ///
     /// The dialog is never wider than the viewport minus a margin on each side.
     pub fn width(mut self, width: impl Into<Pixels>) -> Self {
@@ -832,10 +818,11 @@ impl RenderOnce for Dialog {
                                         .id("surface")
                                         .test_support()
                                         .debug_selector(move || format!("dialog-{layer_ix}"))
-                                        .bg(cx.theme().tokens.background)
+                                        // @rokartur/ui's `surface-raised` and `radius-surface`, 6 px over `radius-panel`.
+                                        .bg(cx.theme().tokens.popover)
                                         .border_1()
                                         .border_color(cx.theme().border)
-                                        .rounded(cx.theme().radius_lg)
+                                        .rounded(cx.theme().radius_lg + px(6.))
                                         .min_h_24()
                                         .pt(paddings.top)
                                         .pb(paddings.bottom)
@@ -958,7 +945,7 @@ impl RenderOnce for Dialog {
                                         // Base paints its popup in a deferred pass; the
                                         // surface must apply opacity itself.
                                         .opacity(visibility)
-                                        .shadow(dialog_shadow(visibility))
+                                        .shadow(dialog_shadow(visibility, cx.theme().is_dark()))
                                         .text_selection_scope(selection_scope)
                                         .map(|surface| {
                                             if entrance == DialogEntrance::FadeSlide {
@@ -1158,8 +1145,8 @@ pub(crate) mod tests {
         open(cx, |dialog, _, _| dialog.title("Fits").child("body"));
 
         let bounds = surface(cx, 0);
-        assert_eq!(bounds.size.width, px(448.));
-        assert_eq!(bounds.origin.x, px(276.));
+        assert_eq!(bounds.size.width, px(440.));
+        assert_eq!(bounds.origin.x, px(280.));
         assert_eq!(bounds.origin.y, px(80.));
     }
 

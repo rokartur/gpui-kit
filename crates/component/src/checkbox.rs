@@ -257,8 +257,9 @@ pub(crate) fn checkbox_check_icon(
         })
 }
 
+/// The input border, @rokartur/ui's `border-strong`.
 pub(crate) fn unchecked_border_color(theme: &Theme) -> Hsla {
-    theme.muted_foreground
+    theme.input
 }
 
 impl RenderOnce for Checkbox {
@@ -272,11 +273,12 @@ impl RenderOnce for Checkbox {
         };
         let filled = state != CheckboxState::Unchecked;
         let has_content = self.label.is_some() || !self.children.is_empty();
+        // @rokartur/ui's box is 18 px at the medium size.
         let indicator_size = rems(match self.size {
             Size::XSmall => 0.75,
             Size::Small => 0.875,
-            Size::Large => 1.125,
-            _ => 1.,
+            Size::Large => 1.25,
+            _ => 1.125,
         });
 
         let base = self.base;
@@ -298,7 +300,7 @@ impl RenderOnce for Checkbox {
         } else {
             unchecked_border.opacity(0.5)
         };
-        let radius = cx.theme().radius.min(px(4.));
+        let radius = cx.theme().radius.min(px(5.));
         let disabled_text_color = cx.theme().muted_foreground;
         let instance_style = self.style.clone();
         base.role(self.role)
@@ -431,12 +433,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn unchecked_control_border_uses_muted_foreground() {
+    fn unchecked_control_border_uses_the_input_border() {
         let mut theme = crate::Theme::default();
         theme.input = gpui::red();
         theme.muted_foreground = gpui::blue();
 
-        assert_eq!(unchecked_border_color(&theme), gpui::blue());
+        assert_eq!(unchecked_border_color(&theme), gpui::red());
     }
 
     #[test]

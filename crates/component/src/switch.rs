@@ -200,13 +200,18 @@ impl RenderOnce for Switch {
         // would let the track show through the thumb. Fading the track alone
         // lands on the pixels a grouped fade would: the thumb is `background`.
         let disabled_bg = if checked { checked_bg } else { unchecked_bg }.opacity(0.5);
-        let toggle_bg: Background = cx.theme().tokens.switch_thumb.into();
+        // @rokartur/ui's thumb takes the primary's foreground on, so a light dark-mode track gets a dark thumb.
+        let toggle_bg: Background = if checked {
+            cx.theme().primary_foreground.into()
+        } else {
+            cx.theme().tokens.switch_thumb.into()
+        };
         let disabled_label_color = cx.theme().muted_foreground;
 
         let (bg_width, bg_height) = match self.size {
             Size::XSmall | Size::Small => (px(28.), px(16.)),
             Size::Large => (px(44.), px(24.)),
-            _ => (px(36.), px(20.)),
+            _ => (px(30.), px(20.)),
         };
         let bar_width = match self.size {
             Size::XSmall | Size::Small => px(12.),
@@ -583,7 +588,7 @@ mod tests {
         cx.update(crate::init);
         for (size, width, height) in [
             (Size::Small, 28., 16.),
-            (Size::Medium, 36., 20.),
+            (Size::Medium, 30., 20.),
             (Size::Large, 44., 24.),
         ] {
             for checked in [false, true] {
