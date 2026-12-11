@@ -871,7 +871,20 @@ impl CommandState {
             })
             .child(content)
             .map(|this| match binding {
-                Some(binding) => this.child(binding.ms(gpui::Length::Auto, cx)),
+                // @rokartur/ui command palette shortcut: an 18 px muted chip, not a key cap.
+                Some(binding) => this.child(
+                    binding
+                        .ms(gpui::Length::Auto, cx)
+                        .h(px(18.))
+                        .min_w(px(18.))
+                        .px_1()
+                        .pb_0()
+                        .border_0()
+                        .rounded(px(5.))
+                        .bg(cx.theme().muted)
+                        .text_color(cx.theme().muted_foreground)
+                        .text_size(px(11.)),
+                ),
                 // The binding owns the trailing slot, so only an item without
                 // one can show its check there.
                 None => this.when(item.checked, |this| {
