@@ -663,6 +663,8 @@ where
                                     Length::Definite(w) => this.w(w),
                                 })
                                 .popover_style(cx)
+                                // @rokartur/ui's select popup: 2 px rounder than its trigger.
+                                .rounded(cx.theme().radius + px(2.))
                                 .child(
                                     List::new(&self.state.list)
                                         .when_some(

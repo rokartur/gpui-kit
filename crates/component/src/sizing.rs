@@ -171,12 +171,12 @@ impl Size {
     /// popup insets a row by [`DROPDOWN_LIST_PADDING`]. The row pads the
     /// difference, so the chosen item's text lines up with the trigger's.
     pub(crate) fn list_px(&self) -> Pixels {
-        self.input_px() + px(1.) - DROPDOWN_LIST_PADDING
+        (self.input_px() + px(1.) - DROPDOWN_LIST_PADDING).max(px(0.))
     }
 }
 
-/// The inset between an input's dropdown popup and its list rows.
-pub(crate) const DROPDOWN_LIST_PADDING: Pixels = px(4.);
+/// The inset between an input's dropdown popup and its list rows: @rokartur/ui's `p-1.5`.
+pub(crate) const DROPDOWN_LIST_PADDING: Pixels = px(6.);
 
 impl From<Pixels> for Size {
     fn from(size: Pixels) -> Self {
