@@ -17,61 +17,46 @@ const FOCUS_LINE_GAP: f32 = 0.125;
 /// shadcn/ui spends at each elevation.
 const SURFACE_SHADOW_INK: f32 = 0.1;
 
-/// Ink of the hairline ring standing in for a popover's border.
-///
-/// shadcn/ui draws no border on a popup surface at all: its edge is a 1px
-/// `rgb(0 0 0 / 0.1)` ring spent as a shadow layer. Because the ring is
-/// translucent the shadow shows *through* it, which is what makes the edge read
-/// as part of one grounded surface rather than as an outline with a separate
-/// shadow below it. An opaque border cannot reproduce that — a border composites
-/// over the element's own background, not over the shadow.
-const POPOVER_RING_INK: f32 = 0.1;
-
-/// The colour of a popup surface's hairline ring in this theme.
-///
-/// shadcn spends black on it in light mode and white in dark
-/// (`oklch(1 0 0 / 10%)`), so it follows the foreground rather than the border
-/// token: a fixed black ring would all but vanish on a dark surface.
-///
+/// The colour of a popup surface's 1px edge: the theme's border, as @rokartur/ui's popovers and selects.
 pub(crate) fn popover_ring(cx: &App) -> Hsla {
-    cx.theme().foreground.alpha(POPOVER_RING_INK)
+    cx.theme().border
 }
 
-/// shadcn/ui's popup surface shadow — a hairline `ring` plus `shadow-md` — at
-/// `strength` of its full ink.
+/// @rokartur/ui's popup surface: a 1px `ring` plus `shadow-floating`, at `strength` of its full ink.
 ///
-/// Callers animating a surface in pass a rising `strength`; a resting surface
-/// passes `1.0`.
-///
-/// The two blurred layers use Tailwind's radii **halved**, which is the
-/// conversion CSS requires and not a taste adjustment. CSS defines a box
-/// shadow's blur radius as twice the gaussian's standard deviation, while GPUI's
-/// shader takes the field as the deviation itself (`gaussian(y, sigma)`).
-/// Copying Tailwind's `6px` and `4px` across therefore spreads the shadow over
-/// twice the distance, which is why [`Styled::shadow_md`] reads as a wide grey
-/// haze next to a browser's compact one.
-///
-/// Measured against shadcn's own render, this lands within a luminance step of
-/// it the whole way down the falloff.
-///
-/// The ring is taken as a colour rather than read from the theme here so that an
-/// animation can hold it across frames, where no `App` is in hand.
-pub(crate) fn popover_shadow(ring: Hsla, strength: f32) -> Vec<BoxShadow> {
+/// Callers animating a surface in pass a rising `strength`; a resting surface passes `1.0`. The blur radii are the
+/// CSS ones halved: CSS blur is twice the gaussian's deviation, GPUI's shader takes the deviation itself. The ring and
+/// `dark` are taken as values so an animation can hold them across frames, where no `App` is in hand.
+pub(crate) fn popover_shadow(ring: Hsla, strength: f32, dark: bool) -> Vec<BoxShadow> {
+    let floating: &[(f32, f32, f32)] = if dark {
+        &[(11., 14., 0.34)]
+    } else {
+        &[(10., 12., 0.105), (1.5, 2.5, 0.045)]
+    };
+    surface_shadow(ring, strength, floating)
+}
+
+/// @rokartur/ui's menu surface: a 1px `ring` plus `shadow-raised`, a step lower than [`popover_shadow`].
+pub(crate) fn menu_shadow(ring: Hsla, dark: bool) -> Vec<BoxShadow> {
+    let raised: &[(f32, f32, f32)] = if dark {
+        &[(4., 5.5, 0.22)]
+    } else {
+        &[(3., 4.5, 0.065), (0.5, 0.75, 0.035)]
+    };
+    surface_shadow(ring, 1., raised)
+}
+
+/// The ring, sitting in the 1px band outside the surface, then each `(y, blur, alpha)` layer.
+fn surface_shadow(ring: Hsla, strength: f32, layers: &[(f32, f32, f32)]) -> Vec<BoxShadow> {
     let strength = strength.clamp(0., 1.);
-    let ink = hsla(0., 0., 0., SURFACE_SHADOW_INK * strength);
-    vec![
-        // The ring, sitting in the 1px band outside the surface. No blur, so it
-        // takes the shader's crisp path rather than the gaussian one.
-        BoxShadow::new(px(0.), px(0.), ring.alpha(ring.a * strength))
-            .blur_radius(px(0.))
-            .spread_radius(px(1.)),
-        BoxShadow::new(px(0.), px(4.), ink)
-            .blur_radius(px(3.))
-            .spread_radius(px(-1.)),
-        BoxShadow::new(px(0.), px(2.), ink)
-            .blur_radius(px(2.))
-            .spread_radius(px(-2.)),
-    ]
+    // No blur on the ring, so it takes the shader's crisp path.
+    let ring = BoxShadow::new(px(0.), px(0.), ring.alpha(ring.a * strength))
+        .blur_radius(px(0.))
+        .spread_radius(px(1.));
+    let layers = layers.iter().map(|&(y, blur, alpha)| {
+        BoxShadow::new(px(0.), px(y), hsla(0., 0., 0., alpha * strength)).blur_radius(px(blur))
+    });
+    std::iter::once(ring).chain(layers).collect()
 }
 
 /// shadcn/ui's `shadow-lg`, the elevation it lifts a toast to, at `strength` of
@@ -185,12 +170,11 @@ impl<T: Styled + Sized> ThemeStyled for T {
 
     fn popover_style(self, cx: &App) -> Self {
         let theme = cx.theme();
-        // No border: the edge is the ring inside `popover_shadow`, which is how
-        // shadcn draws it and the only way the shadow can show through it.
+        // No border: the edge is the ring inside `popover_shadow`, so the shadow can show through it.
         self.bg(theme.popover)
             .text_color(theme.popover_foreground)
-            .shadow(popover_shadow(popover_ring(cx), 1.))
-            .rounded(theme.radius)
+            .shadow(popover_shadow(popover_ring(cx), 1., theme.is_dark()))
+            .rounded(theme.radius_lg)
     }
 }
 

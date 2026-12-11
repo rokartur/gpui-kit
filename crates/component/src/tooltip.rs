@@ -9,7 +9,7 @@ use gpui::{
     Action, AnyElement, AnyView, App, AppContext, AvailableSpace, Bounds, Context, ElementId,
     GlobalElementId, IntoElement, MouseButton, ParentElement, Pixels, Render, SharedString, Size,
     StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px,
-    size,
+    rems, size, transparent_black,
 };
 pub use gpui_base::TooltipDefaults;
 use gpui_base::{
@@ -18,9 +18,10 @@ use gpui_base::{
 };
 
 use crate::{
-    ActiveTheme, ElementExt as _, Placement, StyledExt,
+    ActiveTheme, Colorize as _, ElementExt as _, Placement, StyledExt,
     animation::{EffectTransition, ease_in_out_cubic, ease_out_cubic},
     kbd::Kbd,
+    styled::menu_shadow,
     text::Text,
 };
 
@@ -117,16 +118,17 @@ impl Render for Tooltip {
                 .h_flex()
                 .font_family(cx.theme().font_family.clone())
                 .m_3()
-                .bg(cx.theme().tokens.popover)
-                .text_color(cx.theme().popover_foreground)
-                .bg(cx.theme().tokens.popover)
+                // @rokartur/ui's tooltip: the foreground inverted, edged by the background mixed 14% into it.
+                .bg(cx.theme().foreground)
+                .text_color(cx.theme().background)
                 .border_1()
-                .border_color(cx.theme().border)
-                .shadow_md()
+                .border_color(cx.theme().background.mix_oklab(cx.theme().foreground, 0.14))
+                .shadow(menu_shadow(transparent_black(), cx.theme().is_dark()))
                 .rounded(cx.theme().radius)
                 .justify_between()
-                .py_0p5()
-                .px_2()
+                .max_w(rems(15.))
+                .py(rems(0.625))
+                .px_3()
                 .text_sm()
                 .gap_3()
                 .refine_style(&self.style)

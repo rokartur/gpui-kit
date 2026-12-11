@@ -92,7 +92,7 @@ pub(crate) fn dropdown_popup(
 ) -> gpui_base::Positioner {
     let travel: f32 = DROPDOWN_ENTER_OFFSET.into();
     // Read out here: the animation runs long after `cx` is gone.
-    let ring = popover_ring(cx);
+    let (ring, dark) = (popover_ring(cx), cx.theme().is_dark());
 
     dropdown_positioner(bounds).child(surface.with_animation(
         id,
@@ -101,7 +101,7 @@ pub(crate) fn dropdown_popup(
             surface
                 .top(px(travel * (1. - delta)))
                 .opacity(delta)
-                .shadow(popover_shadow(ring, delta * delta * delta))
+                .shadow(popover_shadow(ring, delta * delta * delta, dark))
         },
     ))
 }
@@ -319,7 +319,7 @@ impl Popover {
             .id("content")
             .occlude()
             .tab_group()
-            .when(appearance, |this| this.popover_style(cx).p_3())
+            .when(appearance, |this| this.popover_style(cx).p_4())
             .map(|this| match anchor {
                 Anchor::TopLeft | Anchor::TopCenter | Anchor::TopRight => this.top_1(),
                 Anchor::BottomLeft | Anchor::BottomCenter | Anchor::BottomRight => this.bottom_1(),
@@ -348,7 +348,7 @@ impl RenderOnce for Popover {
             .and_then(gpui::Fill::color)
             .unwrap_or_else(|| cx.theme().popover.into());
         let ring = popover_ring(cx);
-        let radius = cx.theme().radius;
+        let radius = cx.theme().radius_lg;
         let appearance = self.appearance;
         let style = self.style;
         let children = self.children;
@@ -368,7 +368,7 @@ impl RenderOnce for Popover {
                     .id("content")
                     .occlude()
                     .tab_group()
-                    .when(appearance, |this| this.popover_style(cx).p_3())
+                    .when(appearance, |this| this.popover_style(cx).p_4())
                     .when_some(content, |this, content| {
                         this.child((content)(state, window, cx))
                     })

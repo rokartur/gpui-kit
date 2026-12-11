@@ -4,12 +4,13 @@ use crate::actions::{SelectLeft, SelectRight};
 use crate::beyond_window::ExtendBeyondWindow as _;
 use crate::menu::menu_item::MenuItemElement;
 use crate::scroll::ScrollableElement;
+use crate::styled::menu_shadow;
 use crate::{ActiveTheme, ElementExt, Icon, IconName, Sizable as _, h_flex, v_flex};
 use crate::{Side, Size, kbd::Kbd};
 use gpui::{
     Action, Anchor, AnyElement, App, AppContext, AvailableSpace, Bounds, Context, DismissEvent,
     Edges, Entity, EventEmitter, FocusHandle, Focusable, InteractiveElement, IntoElement,
-    KeyBinding, ParentElement, Pixels, Rems, Render, Role, ScrollHandle, SharedString,
+    KeyBinding, ParentElement, Pixels, Render, Role, ScrollHandle, SharedString,
     StatefulInteractiveElement, Styled, WeakEntity, Window, anchored, canvas, deferred, div,
     prelude::FluentBuilder, px, rems,
 };
@@ -1348,27 +1349,27 @@ impl PopupMenu {
         let has_left_icon = options.has_left_icon;
         let is_left_check = options.check_side.is_left() && item.is_checked();
         let right_check_icon = if options.check_side.is_right() && item.is_checked() {
-            Some(Icon::new(IconName::Check).xsmall())
+            Some(Icon::new(IconName::Check).with_size(Size::Medium))
         } else {
             None
         };
 
         let selected = self.selected_index == Some(ix);
         const EDGE_PADDING: Pixels = px(4.);
-        const INNER_PADDING: Rems = rems(0.5);
 
         let is_submenu = matches!(item, PopupMenuItem::Submenu { .. });
 
         let (item_height, radius) = match self.size {
             Size::Small => (rems(1.25), options.radius.half()),
-            _ => (rems(1.625), options.radius),
+            _ => (rems(2.), options.radius),
         };
 
         let this = MenuItemElement::new(ix)
             .relative()
             .text_sm()
             .py_0()
-            .px(INNER_PADDING)
+            .pl(rems(0.5))
+            .pr(rems(0.75))
             .rounded(radius)
             .items_center()
             .selected(selected)
@@ -1404,19 +1405,18 @@ impl PopupMenu {
         match item {
             PopupMenuItem::Separator => this
                 .presentational()
-                .h_auto()
+                .h(px(1.))
                 .p_0()
-                .my_0p5()
-                .mx_neg_1()
-                .border_b(px(2.))
-                .border_color(cx.theme().border)
+                .my(rems(0.375))
+                .mx(rems(-0.375))
+                .bg(cx.theme().input)
                 .disabled(true),
             PopupMenuItem::Label(label) => this.disabled(true).cursor_default().child(
                 h_flex()
                     .flex_row_dir(cx)
                     .cursor_default()
                     .items_center()
-                    .gap_x_1()
+                    .gap_x_2()
                     .children(Self::render_icon(has_left_icon, false, None, window, cx))
                     .child(div().flex_1().child(label.clone())),
             ),
@@ -1438,7 +1438,7 @@ impl PopupMenu {
                         .flex_1()
                         .min_h(item_height)
                         .items_center()
-                        .gap_x_1()
+                        .gap_x_2()
                         .children(Self::render_icon(
                             has_left_icon,
                             is_left_check,
@@ -1475,7 +1475,7 @@ impl PopupMenu {
                 .disabled(*disabled)
                 .danger(*danger)
                 .h(item_height)
-                .gap_x_1()
+                .gap_x_2()
                 .children(Self::render_icon(
                     has_left_icon,
                     is_left_check,
@@ -1551,7 +1551,7 @@ impl PopupMenu {
                         .min_h(item_height)
                         .size_full()
                         .items_center()
-                        .gap_x_1()
+                        .gap_x_2()
                         .children(Self::render_icon(
                             has_left_icon,
                             false,
@@ -1711,7 +1711,7 @@ impl Render for PopupMenu {
         let options = RenderOptions {
             has_left_icon,
             check_side: self.check_side,
-            radius: cx.theme().radius.min(px(8.)),
+            radius: cx.theme().radius,
         };
 
         v_flex()
@@ -1731,15 +1731,16 @@ impl Render for PopupMenu {
             .on_action(cx.listener(Self::dismiss))
             .on_mouse_down_out(cx.listener(Self::on_mouse_down_out))
             .popover_style(cx)
+            // @rokartur/ui's menus sit a step lower than its popovers, edged in `border-strong`.
+            .shadow(menu_shadow(cx.theme().input, cx.theme().is_dark()))
             .text_color(cx.theme().popover_foreground)
             .relative()
             .occlude()
             .child(
                 v_flex()
                     .id("items")
-                    .p_1()
-                    .gap_y_0p5()
-                    .min_w(rems(8.))
+                    .p(rems(0.375))
+                    .min_w(rems(11.))
                     .when_some(self.min_width, |this, min_width| this.min_w(min_width))
                     .map(|this| match self.max_width {
                         Some(max_width) => this.max_w(max_width),
@@ -1819,9 +1820,13 @@ fn side_of(bounds: Bounds<Pixels>, parent: Bounds<Pixels>) -> Side {
     }
 }
 
-/// An item's icon at the size it was given, or the menu's small one.
+/// An item's icon at the size it was given, or 16 px as @rokartur/ui's menu items.
 fn item_icon(icon: Icon) -> Icon {
-    if icon.has_size() { icon } else { icon.xsmall() }
+    if icon.has_size() {
+        icon
+    } else {
+        icon.with_size(Size::Medium)
+    }
 }
 
 #[cfg(test)]
@@ -1837,7 +1842,10 @@ mod tests {
         assert!(item_icon(styled.clone()).same_layout(&styled));
 
         let unsized_icon = Icon::new(IconName::Search);
-        assert!(item_icon(unsized_icon).same_layout(&Icon::new(IconName::Search).xsmall()));
+        assert!(
+            item_icon(unsized_icon)
+                .same_layout(&Icon::new(IconName::Search).with_size(Size::Medium))
+        );
     }
 
     #[gpui::test]
