@@ -1411,10 +1411,10 @@ impl PopupMenu {
                 .presentational()
                 .h(px(1.))
                 .p_0()
-                // @rokartur/ui menu separator: `-mx-1 my-1 h-px bg-border`.
-                .my(rems(0.25))
-                .mx(rems(-0.25))
-                .bg(cx.theme().border)
+                // @rokartur/ui menu separator: `-mx-1.5 my-1.5 h-px bg-border-strong`, the kit's `input`.
+                .my(rems(0.375))
+                .mx(rems(-0.375))
+                .bg(cx.theme().input)
                 .disabled(true),
             // @rokartur/ui menu label: `px-2 pt-1.5 pb-1 text-xs text-muted`.
             PopupMenuItem::Label(label) => this
