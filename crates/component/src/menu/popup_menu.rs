@@ -1416,15 +1416,22 @@ impl PopupMenu {
                 .mx(rems(-0.25))
                 .bg(cx.theme().border)
                 .disabled(true),
-            PopupMenuItem::Label(label) => this.disabled(true).cursor_default().child(
-                h_flex()
-                    .flex_row_dir(cx)
-                    .cursor_default()
-                    .items_center()
-                    .gap_x_2()
-                    .children(Self::render_icon(has_left_icon, false, None, window, cx))
-                    .child(div().flex_1().child(label.clone())),
-            ),
+            // @rokartur/ui menu label: `px-2 pt-1.5 pb-1 text-xs text-muted`.
+            PopupMenuItem::Label(label) => this
+                .disabled(true)
+                .cursor_default()
+                .text_xs()
+                .pt(rems(0.375))
+                .pb(rems(0.25))
+                .child(
+                    h_flex()
+                        .flex_row_dir(cx)
+                        .cursor_default()
+                        .items_center()
+                        .gap_x_2()
+                        .children(Self::render_icon(has_left_icon, false, None, window, cx))
+                        .child(div().flex_1().child(label.clone())),
+                ),
             PopupMenuItem::ElementItem {
                 render,
                 icon,
