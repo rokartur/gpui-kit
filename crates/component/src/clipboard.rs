@@ -1,14 +1,14 @@
 use std::{rc::Rc, time::Duration};
 
 use gpui::{
-    App, ClipboardItem, ElementId, IntoElement, RenderOnce, SharedString, Window,
-    prelude::FluentBuilder,
+    App, ClipboardItem, ElementId, IntoElement, RenderOnce, SharedString, StyleRefinement,
+    Styled as _, Window, prelude::FluentBuilder, px,
 };
 use rust_i18n::t;
 
 use crate::{
     IconName, Sizable, Size,
-    button::{Button, ButtonVariants as _},
+    button::{Button, ButtonRounded, ButtonVariants as _},
 };
 
 /// An element that provides clipboard copy functionality.
@@ -116,6 +116,7 @@ impl RenderOnce for Clipboard {
             .accessibility_label
             .or_else(|| self.label.is_none().then(|| t!("Copy").into()));
 
+        let icon_only_xsmall = self.label.is_none() && self.size == Size::XSmall;
         Button::new(clipboard_id)
             .icon(if copied {
                 IconName::Check
@@ -125,6 +126,12 @@ impl RenderOnce for Clipboard {
             .when_some(self.label, |this, label| this.label(label))
             .ghost()
             .with_size(self.size)
+            // @rokartur/ui chat-thread row action: a 28 px round button with a 16 px icon.
+            .when(icon_only_xsmall, |this| {
+                this.content_style(StyleRefinement::default(), Size::Medium)
+                    .size(px(28.))
+                    .rounded(ButtonRounded::Size(px(14.)))
+            })
             .when_some(self.tooltip_text, |this, text| this.tooltip(text))
             .when_some(self.tooltip_show_delay, |this, delay| {
                 this.tooltip_show_delay(delay)
