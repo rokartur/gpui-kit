@@ -152,6 +152,8 @@ impl RenderOnce for HoverCard {
             .trigger((trigger)(window, cx))
             .content(move |state, window, cx| {
                 Popover::render_popover_content(anchor, appearance, window, cx)
+                    // @rokartur/ui hover-card pads 12 px where its popover pads 16.
+                    .when(appearance, |this| this.p_3())
                     .overflow_hidden()
                     .when_some(content, |this, content| {
                         this.child((content)(state, window, cx))

@@ -57,10 +57,11 @@ impl Size {
     pub fn table_row_height(&self) -> Pixels {
         match self {
             Size::Size(size) => *size,
-            Size::XSmall => px(26.),
-            Size::Small => px(30.),
-            Size::Large => px(40.),
-            _ => px(32.),
+            // @rokartur/ui data table: 52 px body rows.
+            Size::XSmall => px(36.),
+            Size::Small => px(44.),
+            Size::Large => px(60.),
+            _ => px(52.),
         }
     }
 
@@ -89,8 +90,8 @@ impl Size {
             _ => Edges {
                 top: px(4.),
                 bottom: px(4.),
-                left: px(8.),
-                right: px(8.),
+                left: px(12.),
+                right: px(12.),
             },
         }
     }
@@ -145,12 +146,13 @@ impl Size {
 
     /// Returns the horizontal input padding.
     pub fn input_px(&self) -> Pixels {
+        // @rokartur/ui controls: px-4, px-3, px-2.5 for lg, md, sm.
         match self {
-            Self::Large => px(12.),
-            Self::Medium => px(10.),
-            Self::Small => px(8.),
-            Self::XSmall => px(4.),
-            _ => px(8.),
+            Self::Large => px(16.),
+            Self::Medium => px(12.),
+            Self::Small => px(10.),
+            Self::XSmall => px(8.),
+            _ => px(10.),
         }
     }
 
@@ -280,11 +282,12 @@ impl<T: Styled> StyleSized<T> for T {
     #[inline]
     fn input_h(self, size: Size) -> Self {
         match size {
-            Size::Large => self.h_11(),
-            Size::Medium => self.h_8(),
-            Size::Small => self.h_6(),
-            Size::XSmall => self.h_5(),
-            _ => self.h_6(),
+            // @rokartur/ui control heights: 50, 44 and 36 px.
+            Size::Large => self.h(px(50.)),
+            Size::Medium => self.h_11(),
+            Size::Small => self.h_9(),
+            Size::XSmall => self.h_7(),
+            _ => self.h_9(),
         }
     }
 
