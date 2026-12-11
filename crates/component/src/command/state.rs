@@ -714,41 +714,23 @@ impl CommandState {
         });
     }
 
-    /// Row corner radius, concentric with the frame: the list's `p_1` (plus the
-    /// border when bordered) sits between a row and the frame's corner. A
-    /// borderless command without its own radius keeps the theme radius, since
-    /// its frame belongs to the host.
-    fn item_radius(&self, window: &Window, cx: &App) -> Pixels {
-        let theme = cx.theme();
-        let rem_size = window.rem_size();
-        let own_radius = self.options.style.corner_radii.top_left;
-        let (outer, border) = match (self.options.bordered, own_radius) {
-            (true, radius) => (
-                radius.map_or(theme.radius_lg, |r| r.to_pixels(rem_size)),
-                px(1.),
-            ),
-            (false, Some(radius)) => (radius.to_pixels(rem_size), px(0.)),
-            (false, None) => return theme.radius,
-        };
-        (outer - rem_size * 0.25 - border).max(px(0.))
-    }
-
     /// The frame every item row shares, so that the measured height matches the
     /// rendered one.
-    fn item_row(&self, selected: bool, window: &Window, cx: &App) -> gpui::Div {
+    fn item_row(&self, selected: bool, cx: &App) -> gpui::Div {
+        // @rokartur/ui command palette row: 34 px, 8 px radius, the muted surface when selected.
         div()
             .flex()
             .flex_row()
             .items_center()
             .w_full()
-            .gap_2()
+            .min_h(px(34.))
+            .gap(px(10.))
             .px_2()
-            .py_1p5()
+            .py_1()
             .text_sm()
-            .rounded(self.item_radius(window, cx))
+            .rounded(px(8.))
             .when(selected, |this| {
-                this.bg(cx.theme().accent)
-                    .text_color(cx.theme().accent_foreground)
+                this.bg(cx.theme().muted).text_color(cx.theme().foreground)
             })
     }
 
@@ -756,7 +738,8 @@ impl CommandState {
         div()
             .w_full()
             .px_2()
-            .py_1p5()
+            .pt_1p5()
+            .pb(px(3.))
             .text_xs()
             .font_medium()
             .text_color(cx.theme().muted_foreground)
@@ -864,7 +847,7 @@ impl CommandState {
                 .into_any_element(),
         };
 
-        self.item_row(selected, window, cx)
+        self.item_row(selected, cx)
             .id(self.matched[matched_ix].index_path)
             .test_support()
             .role(Role::ListBoxOption)
@@ -973,7 +956,10 @@ impl Render for CommandState {
                 this.child(
                     div()
                         .flex_none()
-                        .px_3()
+                        .min_h(px(54.))
+                        .flex()
+                        .items_center()
+                        .px(px(14.))
                         .border_b_1()
                         .border_color(cx.theme().border)
                         .child(
@@ -1007,15 +993,14 @@ impl Render for CommandState {
                         let measure_state = command_state.clone();
                         move |bounds, window, cx| {
                             measure_state.update(cx, |state, cx| {
-                                // The list's `p_1` is one quarter rem on each
+                                // The list's `px_2` is one half rem on each
                                 // side. Its rem-dependent padding and inherited
                                 // layout-relevant text style participate in
                                 // the row-size cache key.
                                 let text_style = window.text_style();
                                 state.set_list_measurement_key(
                                     ListMeasurementKey {
-                                        content_width: (bounds.size.width
-                                            - window.rem_size() * 0.5)
+                                        content_width: (bounds.size.width - window.rem_size())
                                             .max(px(0.)),
                                         rem_size: window.rem_size(),
                                         line_height: window.line_height(),
@@ -1060,7 +1045,8 @@ impl Render for CommandState {
                             // scroll-padding: the scroll ends keep their inset
                             // while scrolled-under rows paint and clip at the
                             // list edge.
-                            .p_1()
+                            .px_2()
+                            .py_1p5()
                             .with_sizing_behavior(ListSizingBehavior::Infer)
                             .track_scroll(&self.scroll_handle)
                             .map(|list| {

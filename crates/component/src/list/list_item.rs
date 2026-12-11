@@ -3,6 +3,7 @@ use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement, Interactivity, IntoElement,
     MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement, RenderOnce, SharedString, Stateful,
     StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_base::LogicalStyledExt as _;
 use gpui_base::TestSupportExt as _;
@@ -200,10 +201,13 @@ impl RenderOnce for ListItem {
             .flex_row_dir(cx)
             .test_support()
             .relative()
-            .gap_x_1()
+            // @rokartur/ui select option: 36 px tall, 11 px inset, text-sm, the control radius less 4 px.
+            .gap_x_2()
+            .min_h_9()
             .py_1()
-            .px_3()
-            .text_base()
+            .px(px(11.))
+            .rounded(cx.theme().radius - px(4.))
+            .text_sm()
             .text_color(cx.theme().foreground)
             .relative()
             .items_center()

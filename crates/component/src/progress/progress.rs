@@ -84,7 +84,11 @@ impl RenderOnce for Progress {
         let bg = self
             .color
             .map(Background::from)
-            .unwrap_or(cx.theme().tokens.progress_bar.into());
+            .unwrap_or(if self.value >= 100. {
+                cx.theme().success.into()
+            } else {
+                cx.theme().tokens.progress_bar.into()
+            });
         let value = self.value;
         let loading = self.loading;
         let accessibility_label = self.accessibility_label;
@@ -98,7 +102,7 @@ impl RenderOnce for Progress {
         let (height, pill_radius) = match self.size {
             Size::XSmall => (px(4.), px(2.)),
             Size::Small => (px(6.), px(3.)),
-            Size::Medium => (px(8.), px(4.)),
+            Size::Medium => (px(7.), px(3.5)),
             Size::Large => (px(10.), px(5.)),
             Size::Size(s) => (s, s / 2.),
         };
@@ -129,12 +133,15 @@ impl RenderOnce for Progress {
             .relative()
             .h(height)
             .rounded(radius)
+            .border_1()
+            .border_color(cx.theme().border)
+            .overflow_hidden()
             .refine_style(&self.style)
             .child(
                 ProgressTrack::new()
                     .absolute()
                     .size_full()
-                    .bg(bg.opacity(0.2))
+                    .bg(cx.theme().muted)
                     .rounded(radius)
                     .refine_style(&inner_style),
             )

@@ -18,16 +18,17 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The width of the scrollbar (THUMB_ACTIVE_INSET * 2 + THUMB_ACTIVE_WIDTH)
-const WIDTH: Pixels = px(4. * 2. + 8.);
+const WIDTH: Pixels = px(3. * 2. + 7.);
 const MIN_THUMB_SIZE: Pixels = px(48.);
 
-const THUMB_WIDTH: Pixels = px(6.);
-const THUMB_RADIUS: Pixels = Pixels::ZERO;
+// @rokartur/ui scroll-area: a 5 px pill 4 px off the edge, 7 px and 3 px off on hover.
+const THUMB_WIDTH: Pixels = px(5.);
+const THUMB_RADIUS: Pixels = px(999.);
 const THUMB_INSET: Pixels = px(4.);
 
-const THUMB_ACTIVE_WIDTH: Pixels = px(8.);
-const THUMB_ACTIVE_RADIUS: Pixels = Pixels::ZERO;
-const THUMB_ACTIVE_INSET: Pixels = px(4.);
+const THUMB_ACTIVE_WIDTH: Pixels = px(7.);
+const THUMB_ACTIVE_RADIUS: Pixels = px(999.);
+const THUMB_ACTIVE_INSET: Pixels = px(3.);
 
 /// How long visibility is held after the last activity, when the styled layer
 /// projects no [`ScrollbarMotion`] of its own.
@@ -1151,7 +1152,7 @@ impl Scrollbar {
             &self.styles.thumb_active,
             &global.thumb_active,
             Self::thumb_defaults(
-                Self::thumb_default_background(cx, 0.55),
+                Self::thumb_default_background(cx, 0.46),
                 THUMB_ACTIVE_WIDTH,
                 THUMB_ACTIVE_INSET,
                 THUMB_ACTIVE_RADIUS,
@@ -1177,7 +1178,7 @@ impl Scrollbar {
             &self.styles.thumb_hover,
             &global.thumb_hover,
             Self::thumb_defaults(
-                Self::thumb_default_background(cx, 0.55),
+                Self::thumb_default_background(cx, 0.46),
                 THUMB_ACTIVE_WIDTH,
                 THUMB_ACTIVE_INSET,
                 THUMB_ACTIVE_RADIUS,
@@ -1203,10 +1204,10 @@ impl Scrollbar {
             &self.styles.thumb,
             &global.thumb,
             Self::thumb_defaults(
-                Self::thumb_default_background(cx, 0.35),
-                THUMB_WIDTH,
-                THUMB_INSET,
-                THUMB_RADIUS,
+                Self::thumb_default_background(cx, 0.46),
+                THUMB_ACTIVE_WIDTH,
+                THUMB_ACTIVE_INSET,
+                THUMB_ACTIVE_RADIUS,
             ),
         );
         (thumb, track, border, width, inset, radius, min_length)
@@ -1230,7 +1231,7 @@ impl Scrollbar {
             &self.styles.thumb,
             &global.thumb,
             Self::thumb_defaults(
-                Self::thumb_default_background(cx, 0.35),
+                Self::thumb_default_background(cx, 0.30),
                 THUMB_WIDTH,
                 THUMB_INSET,
                 THUMB_RADIUS,
