@@ -1411,9 +1411,10 @@ impl PopupMenu {
                 .presentational()
                 .h(px(1.))
                 .p_0()
-                .my(rems(0.375))
-                .mx(rems(-0.375))
-                .bg(cx.theme().input)
+                // @rokartur/ui menu separator: `-mx-1 my-1 h-px bg-border`.
+                .my(rems(0.25))
+                .mx(rems(-0.25))
+                .bg(cx.theme().border)
                 .disabled(true),
             PopupMenuItem::Label(label) => this.disabled(true).cursor_default().child(
                 h_flex()
