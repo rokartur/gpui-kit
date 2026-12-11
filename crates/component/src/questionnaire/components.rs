@@ -161,12 +161,13 @@ impl QuestionnaireMetrics {
                 root_gap: spacing.lg,
                 item_gap: spacing.lg,
                 choices_gap: spacing.sm,
-                choice_gap: spacing.sm + spacing.xxs,
+                // @rokartur/ui radio card: py 13, px 14, a 12 px gap, the 26 px surface radius.
+                choice_gap: gpui::px(12.),
                 content_gap: spacing.xxs,
-                choice_padding_x: spacing.md,
-                choice_padding_y: spacing.sm + spacing.xxs,
+                choice_padding_x: gpui::px(14.),
+                choice_padding_y: gpui::px(13.),
                 choice_min_height: spacing.xxl + spacing.md,
-                choice_radius: radius.lg,
+                choice_radius: gpui::px(26.),
                 indicator_size: spacing.lg,
                 indicator_mark_size: spacing.sm,
                 indicator_check_size: spacing.md + spacing.xxs,
@@ -799,16 +800,15 @@ where
         .border_color(if invalid {
             tokens.colors.destructive
         } else if selected {
-            tokens.colors.primary.opacity(0.4)
+            tokens.colors.primary
         } else {
-            tokens.colors.input
+            tokens.colors.border
         })
+        // @rokartur/ui radio card: the surface, 4% of the checked color once checked.
         .bg(if selected {
-            tokens.colors.muted
-        } else if cx.theme().is_dark() {
-            tokens.colors.input.opacity(0.2)
+            tokens.colors.primary.opacity(0.04)
         } else {
-            tokens.colors.background.opacity(0.)
+            tokens.colors.background
         })
         .rounded(metrics.choice_radius)
         .when(!disabled, |this| {
